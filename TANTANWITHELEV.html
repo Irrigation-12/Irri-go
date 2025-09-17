@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Irriga-sched</title>
+  <style>
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      margin: 40px;
+      background-color: #3592e4;
+      background-image: url('https://live.staticflickr.com/4556/37815129934_7ede988b0e_b.jpg');
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgb(255, 255, 255, 0.8);
+      z-index: -1;
+    }
+    h2 { color: #000000; }
+    .centerColumn {
+      text-align: center;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+    .form-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 20px;
+      position: relative;
+      z-index: 2;
+    }
+    input, label { margin: 5px 0; display: block; }
+    .result-box {
+      top: 0px;
+      right: 0px;
+      position: absolute;
+      max-height: 70vh;  
+      background: rgba(255, 255, 255, 0.95);
+      padding: 15px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      max-width: 240px;
+      font-size: 18px;
+      line-height: 1.4em;
+      white-space: pre-wrap;
+    }
+    #result { margin-top: 50px; margin-bottom: 20px; font-weight: bold; 
+    }
+    .item { background: rgb(255, 255, 255, 0.5); padding: 5px 10px; border-radius: 4px; 
+    }
+    .weather-container {
+      display: flex;
+      overflow-x: auto;
+      gap: 15px;
+      padding: 10px;
+      scroll-behavior: smooth;
+    }
+    .weather-container::-webkit-scrollbar { 
+      height: 8px;
+     }
+    .weather-container::-webkit-scrollbar-thumb { 
+      background: #888;
+       border-radius: 4px;
+     }
+    .day-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 12px;
+      width: 200px;
+      flex: 0 0 auto;
+      text-align: center;
+    }
+    .day-card img { width: 64px; height: 64px; 
+    }
+    .loading { font-size: 1.2em; 
+    }
+    .info-box {
+      position: absolute;
+      top: 50px;
+      left: 15px;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      max-width: 300px;
+      font-size: 14px;
+      line-height: 1.4em;
+    }
+    .buttonsagwapo {
+      background-color: #00aaff;
+      color: #000;
+      font-weight: bold;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s ease-in-out;
+     }
+     .buttonsagwapo:hover { 
+      background-color: #ffffff;
+       transform: scale(1.05); 
+      }
+      .error-box {
+      position: absolute;
+      top: 50px;
+      right: 0px;
+      color: red;
+      font-weight: bold;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 10px 14px;
+      border-radius: 8px;
+      max-width: 320px;
+    }
+
+     .panel { 
+      position: relative;
+     font-size: 20px;
+     padding: 20px; 
+     }
+
+     .panel label { 
+      display: block;
+       margin: 10px 0; 
+     }
+
+     .panel input { font-size: 18px; padding: 10px; width: 250px; 
+     }
+
+     table {
+      position: absolute;
+      border-collapse: collapse;
+      top: 300px;
+      left: 15px;
+      width: 280px;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+     }
+     .collapsible {
+     background-color: #004d80;
+     color: white;
+     cursor: pointer;
+     padding: 10px;
+     border: none;
+     text-align: left;
+     outline: none;
+     font-size: 16px;
+     border-radius: 6px;
+     margin-top: 10px;  
+     }
+     .dap-box {
+    
+     margin-top: 15px;
+     padding: 12px 16px;
+     background: rgba(255, 255, 255, 0.95);
+     border-radius: 10px;
+     box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+     font-size: 15px;
+     font-weight: bold;
+     text-align: center;
+     max-width: 400px;
+    }
+
+    .active, .collapsible:hover {
+     background-color: #006bb3;
+    }
+    #langToggle {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  width: 120px;
+  height: 40px;
+  background-color: #00aaff;
+  color: #fff;
+  font-weight: bold;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 16px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  transition: 0.3s ease-in-out, background-color 0.3s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#langToggle:hover {
+  background-color: #ffffff;
+  color: #00aaff;
+  transform: scale(1.05);
+}
+
+#langToggle.active {
+  background-color: #ffaa00;
+  color: #000;
+}
+     .content {
+     padding: 10px;
+     display: none;
+     overflow: hidden;
+     background-color: rgba(255,255,255,0.95);
+     border-radius: 6px;
+     margin-top: 5px;
+     max-height: 400px;
+     overflow-y: auto;
+     white-space: pre-line;
+     }
+    th, td { border: 1px solid black; padding: 10px; text-align: center; }
+    th { background-color: #41b6ff; }
+    #instructionBtn {
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      background-color: #ffcc00;
+      color: #000;
+      font-weight: bold;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      cursor: pointer;
+      font-size: 16px;
+      z-index: 1000;
+      transition: 0.2s ease-in-out;
+    }
+    #cropSelect, #cropSelect + button {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+#cropSelect {
+  padding: 8px 12px;
+  border: 2px solid #333;
+  border-radius: 6px;
+  font-size: 14px;
+  background-color: #f9f9f9;
+  cursor: pointer;
+}
+
+#cropSelect + button {
+  margin-left: 8px;
+}
+
+#cropResult {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #333;
+}
+    #instructionBtn:hover { 
+      background-color: #41b6ff;
+      transform: scale(1.05);
+     }
+    @media (max-width: 800px) {
+      .result-box { left: 8px;
+       right: 8px;
+       top: auto;
+       position: relative;
+       max-width: none;
+       }
+    table { 
+      display: none;
+     }
+    }
+  </style>
+</head>
+<body>
+  <button id="instructionBtn">Click for Instructions</button>
+
+  <div class="info-box">
+    <strong>This Smart Irrigation Scheduling utilizes</strong><br>
+    the Crop evapotranspiration under soil water distress<br><br>
+    <strong>ET<sub>c</sub> = K<sub>s</sub> × K<sub>c</sub> × ET<sub>o</sub></strong><br><br>
+    where:<br>
+    ET<sub>c</sub> = Crop Evapotranspiration<br>
+    K<sub>s</sub> = Water Stress Coefficient<br>
+    K<sub>c</sub> = Crop Coefficient
+  </div>
+
+  <table>
+    <tr><th>Days</th><th>Water depth <br> requirement (cm)</th></tr>
+    <tr><td>1-30</td>
+    <td>3 cm</td></tr>
+    <tr><td>31-33</td>
+    <td>1 cm</td></tr>
+    <tr><td>34-95</td>
+    <td>5 cm</td></tr>
+    <tr><td>96-120</td>
+    <td>5 cm</td></tr>
+  </table>
+  <div class="centerColumn">
+    <h1>Irri-Go!</h1>
+    <h2>Irrigation Scheduling Optimization<br>(Soil and Weather Data)</h2>
+  </div>
+
+  <div class="form-container">
+    <div class="panel">
+      <label for="plantingDate">Planting Date:</label>
+      <input type="date" id="plantingDate" />
+      <div class="output" id="outputText"></div>
+      <p>Note: must be 7 days after planting date</p>
+      
+    <label for="cropSelect">Select location:</label>
+     <select id="cropSelect">
+     <option value="">-- Select a Location --</option>
+     <option value="24">Bayongan</option>
+     <option value="84">Garcia</option>
+     <option value="15">Bugang</option>
+     <option value="17">Hagbuyo</option>
+     <option value="26">Cabangahan</option>
+     <option value="27">Poblacion (San Miguel)</option>
+     <option value="57">Camanaga</option>
+     <option value="40">San Jose </option>
+     <option value="146">Caluasan</option>
+     <option value="65">San Isidro (San Miguel)</option>
+     <option value="16">Cambangay Norte</option>
+     <option value="27">San Vicente (San Miguel)</option>
+     <option value="50">Capayas</option>
+     <option value="105">Sto. Nino</option>
+     <option value="15">Corazon</option>
+     <option value="133">Tomoc</option>
+
+     <option value="5">Achilla</option>
+     <option value="20">Bay-ang</option>
+     <option value="19">Benliw</option>
+     <option value="38">Biabas</option>
+     <option value="145">Bong-Bong</option>
+     <option value="23">Bood</option>
+     <option value="34">Buenavista</option>
+     <option value="34">Bulilis</option>
+     <option value="5">Cagting</option>
+     <option value="29">Calanggaman</option>
+     <option value="28">California</option>
+     <option value="22">Camalian</option>
+     <option value="11">Camambugan</option>
+     <option value="12">Casate</option>
+     <option value="22">Cuya</option>
+     <option value="9">Fatima</option>
+     <option value="31">Gabi</option>
+     <option value="23">Governor Boyles</option>
+     <option value="27">Guintabo-an</option>
+     <option value="27">Hambabauran</option>
+     <option value="9">Humay-humay</option>
+     <option value="27">Ilihan</option>
+     <option value="61">Imelda</option>
+     <option value="18">Juagdan</option>
+     <option value="10">Katarungan</option>
+     <option value="70">Lomangog</option>
+     <option value="30">Los Angeles</option>
+     <option value="23">Pag-asa</option>
+     <option value="7">Pangpang</option>
+     <option value="6">Poblacion (Ubay)</option>
+     <option value="30">San Franscisco</option>
+     <option value="8">San Isidro (Ubay)</option>
+     <option value="93">San Pascual</option>
+     <option value="22">San Vicente (Ubay)</option>
+     <option value="5">Sentinila</option>
+     <option value="21">Sinandigan</option>
+     <option value="7">Tapal</option>
+     <option value="5">Tapon</option>
+     <option value="1">Tintinan</option>
+     <option value="13">Tipolo</option>
+     <option value="9">Tubog</option>
+     <option value="12">Tuboran</option>
+     <option value="26">Union</option>
+     <option value="27">Villa Teresita</option>
+
+     <option value="52">Banlasan</option>
+     <option value="19">Bongbong (trinidad)</option>
+     <option value="9">Catoogan</option>
+     <option value="13">Guinobatan</option>
+     <option value="4">Hinlayagan Ilaud</option>
+     <option value="14">Hinlayagan Ilaya</option>
+     <option value="112">Kauswagan</option>
+     <option value="28">Kinan-oan</option>
+     <option value="15">La Union</option>
+     <option value="10">La Victoria</option>
+     <option value="12">Mabuhay Cabigohan</option>
+     <option value="10">Mahagbu</option>
+     <option value="9">Manuel M. Roxas</option>
+     <option value="3">Poblacion (trinidad)</option>
+     <option value="44">San Isidro (Trinidad)</option>
+     <option value="25">San Vicente (Trinidad)</option>
+     <option value="34">Santo Thomas</option>
+     <option value="11">Soom</option>
+     <option value="8">Tagum Norte</option>
+     <option value="8">Tagum Sur</option>
+     </select>
+
+      <label>Water level (cm): <input type="number" id="Q" /></label>
+    </div>
+     <div id="dapBox" class="dap-box"></div>
+    <div class="centerColumn">
+      <button class="buttonsagwapo" onclick="calculateScheduling()">Calculate Scheduling</button>
+    </div>
+  </div>
+
+  <div class="centerColumn" style="margin-top: 18px; width: 100%;">
+    <div class="item" style="padding:12px;">
+      <h2>14-Day Weather Forecast</h2>
+      <div class="weather-container" id="forecast">
+        <p class="loading">Loading forecast...</p>
+      </div>
+    </div>
+  </div>
+  
+    <div id="result" class="result-box" aria-live="polite"></div>
+    <div id="error" class="error-box" ></div>  
+    <button id="langToggle" style="position:absolute;top:10px;right:20px;padding:12px 18px;font-weight:bold;border-radius:8px;">Cebuano</button>
+
+
+  <script>
+    const apiKey = "9c03b663541144bbb5214830251009";
+    const city = "Ubay";
+    let forecastData = null; 
+  document.getElementById('langToggle').addEventListener('click', () => {
+  currentLang = currentLang === 'en' ? 'ceb' : 'en';
+  document.querySelector('label[for="plantingDate"]').innerText = texts[currentLang].plantingDate;
+  document.querySelector('#Q').previousSibling.textContent = texts[currentLang].waterLevel;
+  document.querySelector('.buttonsagwapo').innerText = texts[currentLang].calculateBtn;
+  document.getElementById('instructionBtn').innerText = texts[currentLang].instructionBtn;
+  document.getElementById('langToggle').innerText = currentLang === 'en' ? 'Cebuano' : 'English';
+});
+   const texts = {
+  en: {
+    plantingDate: "Planting Date:",
+    waterLevel: "Water level (cm):",
+    calculateBtn: "Calculate Scheduling",
+    loadingForecast: "Loading forecast...",
+    weatherHeader: "14-Day Weather Forecast",
+    errorWater: "Please enter a valid water level (> 0).",
+    errorDate: "Please enter a planting date.",
+    errorNoForecast: "No forecast available for scheduling.",
+    errorDAP: "DAP out of range (1-120 days).",
+    errorInsufficient: "Water level is insufficient for the selected crop stage.",
+    dapBoxPrefix: "Day",
+    stageNames: ["Early Growth", "Mid Growth (shallow)", "Mid Growth", "Late Growth"],
+    scheduleBefore: "Schedule Irrigation Before:",
+    showETc: "Show ETc Details",
+    hideETc: "Hide ETc Details",
+    instructionBtn: "Click for Instructions",
+    backBtn: "⬅ Back to Irri-Go",
+    showDetails: "Show Details",
+    resultPrefix: "Schedule Irrigation Before:",
+     instructions: `
+      <h1>How to Measure Water Level in a Rice Field</h1>
+      <div class="container">
+        <div class="image-slot">
+          <img src="https://scontent-mnl3-2.xx.fbcdn.net/v/t39.30808-6/542750969_771324822477851_3483205525976661854_n.jpg?stp=dst-jpg_p526x296_tt6&_nc_cat=107&ccb=1-7&_nc_sid=127cfc&_nc_ohc=hSchKp0MP1sQ7kNvwG9ooAh&_nc_oc=AdnphQlGZMzuYWBUsz5n1NI4JZAsrTB8jnCVsePj2c8V-SlsPgb31YJtB9Q7F3CmC6c&_nc_zt=23&_nc_ht=scontent-mnl3-2.xx&_nc_gid=LGIQoLTgOTHKxy2dixd_SQ&oh=00_AfVnWoPa-aYuC0z-XG8Cw1igtMP_5Md3YcLxaFFp8b0jvg&oe=68BC5639">
+        </div>
+        <div class="text-box">
+          <ul>
+           <li>Step 1: Gently place the ruler straight down into the water, with the zero (0) mark touching the soil at the bottom. Make sure the ruler is standing upright, not slanted.</li>
+           <li>Step 2: Look at where the surface of the water reaches on the ruler. The number that lines up with the water is the water depth in centimeters. For example, if the water reaches the line marked “3” the water level is 3 cm deep.</li>
+           <li>Step 3: Be careful to look at the ruler from the side, at the same level as the water, so you can read it correctly.</li>
+          </ul>
+        </div>
+      </div>
+      <button class="back-btn" onclick="window.close()">⬅ Back to Irri-Go</button>
+    `
+  },
+  ceb: {
+    plantingDate: "Petsa sa Pagpananom:",
+    waterLevel: "Kalawmon sa Tubig (cm):",
+    calculateBtn: "Kwenta sa Patubig",
+    loadingForecast: "Nag-load sa panahon...",
+    weatherHeader: "14-ka Adlaw nga Forecast sa Panahon",
+    errorWater: "Palihug isulod ang hustong lebel sa tubig (> 0).",
+    errorDate: "Palihug isulod ang petsa sa pagpananom.",
+    errorNoForecast: "Walay forecast nga available para sa scheduling.",
+    errorDAP: "Ang DAP wala sa range (1-120 ka adlaw).",
+    errorInsufficient: "Kulang ang tubig para sa napiling stage sa tanom.",
+    dapBoxPrefix: "Adlaw",
+    stageNames: ["Sayong Pagtubo", "Tunga-tungang Pagtubo (shallow)", "Tunga-tungang Pagtubo", "Ubang Pagtubo"],
+    scheduleBefore: "Pagplano sa Patubig sa Wala Pa:",
+    showETc: "Ipakita ang Detalye sa ETc",
+    hideETc: "Tago ang Detalye sa ETc",
+    instructionBtn: "I-klik para sa Instruksyon",
+    backBtn: "⬅ Balik sa Irri-Go",
+    resultPrefix: "Pagpatubig una sa:",
+    showDetails: "Ipakita ang Detalye",
+    instructions: `
+      <h1>Unsaon Pagsukod sa Kahimtang sa Tubig sa Humay</h1>
+      <div class="container">
+        <div class="image-slot">
+          <img src="https://scontent-mnl3-2.xx.fbcdn.net/v/t39.30808-6/542750969_771324822477851_3483205525976661854_n.jpg?stp=dst-jpg_p526x296_tt6&_nc_cat=107&ccb=1-7&_nc_sid=127cfc&_nc_ohc=hSchKp0MP1sQ7kNvwG9ooAh&_nc_oc=AdnphQlGZMzuYWBUsz5n1NI4JZAsrTB8jnCVsePj2c8V-SlsPgb31YJtB9Q7F3CmC6c&_nc_zt=23&_nc_ht=scontent-mnl3-2.xx&_nc_gid=LGIQoLTgOTHKxy2dixd_SQ&oh=00_AfVnWoPa-aYuC0z-XG8Cw1igtMP_5Md3YcLxaFFp8b0jvg&oe=68BC5639">
+        </div>
+        <div class="text-box">
+          <ul>
+           <li>Unang Buhaton: Hinay-hinay nga ibutang ang ruler nga tuwid ngadto sa tubig, nga ang zero (0) mark nag-atang sa yuta sa ubos. Siguraduhon nga ang ruler nagtindog nga tarong, dili nagtakilid.</li>
+           <li>Ikaduhang Buhaton: Tan-awa kung asa naabot ang nawong sa tubig sa ruler. Ang numero nga nagtupong sa tubig mao ang giladmon sa tubig sa sentimetro. Pananglitan, kung ang tubig moabot sa linya nga naay marka nga “3”, ang tubig kay 3 cm ang giladmon.</li>
+           <li>Ikatulong Buhaton: Pagmatngon sa pagbasa sa ruler gikan sa kilid, sa parehas nga lebel sa tubig, aron imong mabasa kini nga sakto.</li>
+            </ul>
+        </div>
+      </div>
+      <button class="back-btn" onclick="window.close()">⬅ Balik sa Irri-Go</button>
+    `
+  }
+};
+
+let currentLang = "en";
+
+   document.getElementById('instructionBtn').addEventListener('click', () => {
+  const instructionHtml = `
+    <!DOCTYPE html>
+    <html lang="${currentLang}">
+    <head>
+      <meta charset="UTF-8">
+      <title>${texts[currentLang].instructionBtn}</title>
+      <style>
+        body {
+          font-family: 'Times New Roman', Times, serif;
+          align-items: center;
+          display: flex;
+          flex-direction: column;
+          margin: 40px;
+          background-color: #000000;
+          background-image: url('https://media.istockphoto.com/photos/ripe-rice-and-beautiful-sky-in-daylight-picture-id1183896276?k=6&m=1183896276&s=612x612&w=0&h=Ph2NhP_pO-fgV9EIGoAZGCDePBFpefm8LP6MLp0BqNY=');
+          background-size: cover;
+          background-repeat: no-repeat;
+          background-position: center;
+          position: relative;
+        }
+        body::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(255, 255, 255, 0.9); 
+          z-index: -1;
+        }
+        h1 { 
+        text-align: center; 
+        color: #2a5d84;
+        margin-bottom: 30px;
+       }
+        .container {
+         display: flex;
+         gap: 20px; 
+         align-items: flex-start; 
+        }
+        .image-slot img {
+         width: 300px; height:
+         auto; border-radius: 12px;
+         box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .text-box {
+         flex: 2;
+         text-align: justify;
+         line-height: 1.6em;
+         font-size: 24px;
+         }
+        .back-btn {
+         display: block;
+         margin: 40px auto 0 auto;
+         background-color: #3592e4;
+         color: #fff;
+         border: none;
+         padding: 15px 25px;
+         border-radius: 8px;
+         cursor: pointer;
+         font-size: 16px;
+         font-weight: bold;
+         box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+         transition: 0.2s ease;
+         }
+        .back-btn:hover {
+         background-color: #3f7eb3;
+         transform: scale(1.05);
+         }
+      </style>
+    </head>
+    <body>
+      ${texts[currentLang].instructions}
+    </body>
+    </html>
+  `;
+
+  const win = window.open('', '_blank');
+  win.document.write(instructionHtml);
+  win.document.close();
+});
+
+    async function fetchForecast() {
+      const container = document.getElementById('forecast');
+      container.innerHTML = '<p class="loading">Loading forecast...</p>';
+      try {
+        const res = await fetch(`https://api.weatherapi.com/v1/forecast.json?key=${apiKey}&q=${encodeURIComponent(city)}&days=14&aqi=no&alerts=no`);
+        if (!res.ok) throw new Error('WeatherAPI fetch failed: ' + res.status);
+        const data = await res.json();
+        if (!data.forecast || !Array.isArray(data.forecast.forecastday)) throw new Error('Invalid forecast response');
+        forecastData = data.forecast.forecastday; 
+
+
+        container.innerHTML = '';
+        forecastData.forEach(day => {
+          const card = document.createElement('div');
+          card.className = 'day-card';
+          const dateStr = new Date(day.date).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+          card.innerHTML = `
+            <h4 style="margin:6px 0;">${dateStr}</h4>
+            <img src="https:${day.day.condition.icon}" alt="${day.day.condition.text}" />
+            <p style="margin:6px 0;"><strong>${day.day.condition.text}</strong></p>
+            <p style="margin:4px 0;">🌡️ Max: ${Number(day.day.maxtemp_c).toFixed(1)}°C</p>
+            <p style="margin:4px 0;">🌡️ Min: ${Number(day.day.mintemp_c).toFixed(1)}°C</p>
+            <p style="margin:4px 0;">💧 Rain(mm): ${Number(day.day.totalprecip_mm || 0).toFixed(1)}</p>
+            <p style="margin:4px 0;">💦 Humidity(avg): ${Number(day.day.avghumidity || 0).toFixed(0)}%</p>
+            <p style="margin:4px 0;">💨 Wind(max): ${Number(day.day.maxwind_kph || 0).toFixed(0)} kph</p>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        container.innerHTML = `<p style="color:red;">Failed to load forecast.</p>`;
+        console.error(err);
+      }
+    }
+
+
+    fetchForecast();
+
+  
+    async function calculateScheduling() {
+      const errorEl = document.getElementById('error');
+      const resultEl = document.getElementById('result');
+      errorEl.innerText = '';
+      resultEl.innerText = '';
+
+      const Qraw = document.getElementById('Q').value;
+      const plantingDate = document.getElementById('plantingDate').value;
+
+
+      const Q = parseFloat(Qraw);
+      if (isNaN(Q) || Q <= 0) {
+        errorEl.innerText = "Please enter a valid water level (> 0).";
+        return;
+      }
+      if (!plantingDate) {
+        errorEl.innerText = "Please enter a planting date.";
+        return;
+      }
+
+
+      if (!forecastData) {
+        await fetchForecast();
+        if (!forecastData) {
+          errorEl.innerText = "No forecast available for scheduling.";
+          return;
+        }
+      }
+    
+
+      function getDAP(plantDateStr) {
+        const today = new Date();
+        const planted = new Date(plantDateStr);
+        const diffTime = today - planted;
+        return Math.floor(diffTime / (1000 * 60 * 60 * 24) + 1);
+      }
+      const dap = getDAP(plantingDate);
+
+      function getMinWaterDepth(dap) {
+        if (dap >= 1 && dap <= 30) return 3;
+        if (dap >= 31 && dap <= 33) return 1;
+        if (dap >= 34 && dap <= 95) return 5;
+        if (dap >= 96 && dap <= 120) return 5;
+        return null;
+      }
+      const Qn = getMinWaterDepth(dap);
+      if (Qn === null) {
+        errorEl.innerText = "DAP out of range (1-120 days).";
+        return;
+      }
+      function getStageName(dap) {
+        if (dap >= 1 && dap <= 30) return "Early Growth";
+        if (dap >= 31 && dap <= 33) return "Mid Growth (shallow)";
+        if (dap >= 34 && dap <= 95) return "Mid Growth";
+        if (dap >= 96 && dap <= 120) return "Late Growth";
+        return "Out of range";
+      }
+      document.getElementById('dapBox').innerText = `Day ${dap} after planting → Stage: ${getStageName(dap)} \n Min depth: ${Qn} cm`;
+
+      const Qi = Qn;
+      let Qw = Q - Qi;
+      if (Qw < 0) {
+        errorEl.innerText = "Water level is insufficient for the selected crop stage.";
+        return;
+      }
+     
+
+      const daysToUse = forecastData.slice(0, 14); // up to 14 days
+      const temps = [], humidities = [], winds = [], rains = [];
+      for (let i = 0; i < daysToUse.length; i++) {
+        const d = daysToUse[i];
+        temps.push({ min: Number(d.day.mintemp_c), max: Number(d.day.maxtemp_c) });
+        humidities.push(Number(d.day.avghumidity || 0));
+        // convert kph to m/s
+        winds.push((Number(d.day.maxwind_kph || 0)) / 3.6);
+        rains.push(Number(d.day.totalprecip_mm || 0));
+      }
+      
+      const select = document.getElementById('cropSelect');
+      const locationValue = select.value; 
+      const elev = Number(locationValue);
+
+      const Today = new Date();
+      const J = Math.floor((Today - new Date(Today.getFullYear(), 0, 1)) / (1000 * 60 * 60 * 24));
+      const lat = 9.8 * Math.PI / 180;
+      const Kc = 1.06;
+      const FC = 0.35;
+      const WP = 0.205;
+      const Zr = 0.5;
+      const TAW = 1000 * (FC - WP) * Zr;
+      const adf = 0.5, Drt = 0;
+      const Ks = (TAW - Drt) / ((1 - adf) * TAW); 
+      const P = 101.3 * Math.pow((293 - 0.0065 * elev) / 293, 5.26);
+      const psy = 0.000665 * P;
+      const sigma = 4.903 * Math.pow(10, -9);
+
+      const ETcs = [];
+      for (let i = 0; i < temps.length; i++) {
+        const Tmin = temps[i].min;
+        const Tmax = temps[i].max;
+        const T = (Tmin + Tmax) / 2;
+        const RHmax = humidities[i];
+        const RHmin = humidities[i];
+        const U1 = winds[i];
+        const rain = rains[i];
+        const U3 = U1;
+        const U2 = U3 * (4.87 / Math.log(67.8 * 10 - 5.42));
+        const Jd = J + i;
+        const dr = 1 + 0.033 * Math.cos((2 * Math.PI * Jd) / 365);
+        const dec = 0.409 * Math.sin((2 * Math.PI / 365) * Jd - 1.39);
+        const ws = Math.acos(-Math.tan(lat) * Math.tan(dec));
+        const Ra = ((24 * 60) / Math.PI) * 0.0820 * dr *
+          (ws * Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.sin(ws));
+        const N = (24 / Math.PI) * ws;
+        const Rs = 0.74 * (5.5 / N) * Ra;
+        const Rns = (1 - 0.23) * Rs;
+
+        const e0tmin = 0.6108 * Math.exp((17.27 * Tmin) / (Tmin + 237.3));
+        const e0tmax = 0.6108 * Math.exp((17.27 * Tmax) / (Tmax + 237.3));
+        const ea = (e0tmin * RHmax / 100 + e0tmax * RHmin / 100) / 2;
+        const es = (e0tmin + e0tmax) / 2;
+
+        const Rso = (0.75 + 0.00002 * elev) * Ra;
+        const Rnl = sigma * (((Tmax + 273.16) ** 4 + (Tmin + 273.16) ** 4) / 2) * (0.34 - 0.14 * Math.sqrt(Math.max(0, ea))) * (1.35 * (Rs / Rso) - 0.35);
+        const Rn = Rns - Rnl;
+        const G = 0.1 * Rn;
+        const delta = (4098 * (0.6108 * Math.exp((17.27 * T) / (T + 237.3)))) / ((T + 237.3) ** 2);
+        const VPD = es - ea;
+
+        const Eto = (0.408 * delta * (Rn - G) + psy * (900 / (T + 273)) * U2 * VPD) / (delta + psy * (1 + 0.34 * U2));
+        const Etc = (Eto * Kc * Ks) / 10; 
+        ETcs.push(Etc);
+      }
+
+            let remainingQ = Qw;
+      let depletedOnDay = null;
+      for (let i = 0; i < ETcs.length; i++) {
+        remainingQ -= ETcs[i];
+        if (remainingQ <= 0) {
+          depletedOnDay = i;
+          break;
+        }
+      }
+
+      let irrigationDateText = '';
+      let lastDayToShow = ETcs.length;
+      if (depletedOnDay !== null) {
+        const irrigationDate = new Date();
+        irrigationDate.setDate(irrigationDate.getDate() + depletedOnDay);
+        irrigationDateText = irrigationDate.toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+        lastDayToShow = depletedOnDay;
+      } else {
+        irrigationDateText = `No depletion within ${ETcs.length} days (>= ${ETcs.length} days)`;
+      }
+
+      let rem = Qw;
+      let etcLines = [];
+      for (let i = 0; i < lastDayToShow; i++) {
+        const dateLabel = new Date(daysToUse[i].date).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+        const etcVal = ETcs[i];
+        rem = rem - etcVal;
+        etcLines.push(`${i+1}. ${dateLabel} — ETc: ${etcVal.toFixed(2)} cm | Remaining: ${Math.max(rem, 0).toFixed(2)} cm`);
+      }
+
+      let summary = 
+       `${texts[currentLang].resultPrefix}\n ${irrigationDateText}`
+
+      resultEl.innerHTML = `
+        <div>${summary}</div>
+       <button class="collapsible">${texts[currentLang].showDetails}</button>
+       <div class="content">${etcLines.join("\n")}</div>
+      `;
+
+      const coll = resultEl.querySelector(".collapsible");
+      const content = resultEl.querySelector(".content");
+      coll.addEventListener("click", function () {
+        this.classList.toggle("active");
+        if (content.style.display === "block") {
+          content.style.display = "none";
+          coll.textContent = "Show ETc Details";
+        } else {
+          content.style.display = "block";
+          coll.textContent = "Hide ETc Details";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
